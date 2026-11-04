@@ -16,9 +16,10 @@ Fluke:
 
 
 These diagrams in python with *make_groundfish_diagrams.py* and *make_fluke_diagrams.py* respectively
-Those python scripts parsing the headers in the two recDSTs folders. 
+Those python script parsing both code and headers in the two recDSTs folders. 
 A little manual curation is neccessary when new scripts or data files are added.  
 
+We try to keep these diagrams synchronized with "main" in the corresponding repository. Check the date by hovering over the relative timestamp on GitHub.
 Yes. They are pretty complicated.
 
 # Before you start
