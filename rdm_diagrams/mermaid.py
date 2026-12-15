@@ -350,8 +350,13 @@ def render_text(text, output_base, description="diagram"):
             shutil.copyfile(mmd_path, kept)
             print("  (kept the Mermaid source: %s)" % kept)
 
-        for out_path in (svg_path, png_path):
-            _run_mmdc(mmd_path, out_path, config_path, description)
+        png_config = {**CONFIG, "flowchart": {**CONFIG["flowchart"], "useMaxWidth": True}}
+        png_config_path = os.path.join(workdir, "config_png.json")
+        with open(png_config_path, "w", encoding="utf-8") as fh:
+            json.dump(png_config, fh, indent=2)
+
+        _run_mmdc(mmd_path, svg_path, config_path, description)
+        _run_mmdc(mmd_path, png_path, png_config_path, description)
 
         _check_elk_ran(svg_path, description)
     finally:
@@ -364,6 +369,8 @@ def _run_mmdc(mmd_path, out_path, config_path, description):
     """One mmdc invocation, with the failure turned into something readable."""
     cmd = ["mmdc", "-i", mmd_path, "-o", out_path, "-c", config_path,
            "--backgroundColor", "white"]
+    if out_path.lower().endswith(".png"):
+        cmd.extend(["-w", "6000", "-H", "5000"])
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True,
                               timeout=_TIMEOUT_SECONDS,
