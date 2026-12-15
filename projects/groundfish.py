@@ -58,6 +58,10 @@ CURATION = {
         "process_cod_assessment_data.R":     ("get_cod", None, "acquire", False),
         "process_haddock_assessment_data.R": ("get_hadd", None, "acquire", False),
         "process_commercial_landings.R":     ("comm_landings", None, "acquire", False),
+        "get_fes_from_gdrive.do":             ("get_fes", None, "acquire", False),
+        "get_mrip_site_list.R":             ("get_mrip_sites", None, "acquire", False),
+        "get_svdbs_data.R":             ("get_survey", None, "acquire", False),
+        "get_fishery_choice_data_from_gdrive.do":             ("get_fishery_choice", None, "acquire", False),
         "get_mrip_oracle.R":             ("get_mrip", None, "acquire", False),
         "tidyup_mrip_data_fromR.do":     ("tidyup_mrip", None, "acquire", False),
         "MRIP_column_cases.do":          ("mrip_col_cases", None, "acquire", True),
@@ -79,17 +83,24 @@ CURATION = {
         "catch_at_length_projection.do":  ("proj_len", None, "catlen", False),
         "catch_at_length_programs.do":  ("catlprogs", None, "catlen", False),
 
-        # Stage 4: the R simulation stage.
+        # Stage 5: the R simulation stage.
         "calibrate_rec_catch0.R":  ("rec0", "calibrate_rec_catch0.R\n(STEP 1 - pass 0)", "sim", False),
         "calibration_routine.R":   ("routine", "calibration_routine.R\n(STEP 2 - driver)", "sim", False),
         "calibrate_rec_catch1.R":  ("rec1", "calibrate_rec_catch1.R\n(re-sourced inside loops)", "sim", False),
         "export_all_to_GDrive.R":           ("export_gdrive", None, "sim", False),
 
-        # Stage 5: dashboard prep and the Google Drive pushes.
+        # Stage 6: dashboard prep and the Google Drive pushes.
         "rdb_processing_catch_per_trip.do": ("rdb_cpt", None, "dashboard", False),
+        "rdb_directed_trips.do":           ("rdb_dtrip", None, "dashboard", False),
+        "rdb_dtrips_to_drive.R":            ("rdb_dtrips_drive", None, "dashboard", False),
         "rdb_catch_per_trip_to_drive.R":    ("rdb_cpt_drive", None, "dashboard", False),
         "rdb_catch_at_length.do":           ("rdb_cal", None, "dashboard", False),
         "rdb_catch_at_len_to_drive.R":      ("rdb_cal_drive", None, "dashboard", False),
+
+        # Stage 4: Fishery Choice
+        "estimate_fishery_choice_model.do":      ("estimate_FC", None, "fisherychoice", False),
+        "prepare_fishery_choice_data.do":        ("prepare_FC_for_predictions", None, "fisherychoice", False),
+        "predict_fishery_choice_probabilities.do":      ("predict_FC", None, "fisherychoice", False),
 
         # The separate Shiny / projection path.
         "app.R":                        ("app", "app.R\n(SHINY DECISION-SUPPORT TOOL)", "shiny", False),
@@ -97,13 +108,18 @@ CURATION = {
         "model_run.R":                  ("model_run", "RecDST/model_run.R", "shiny", False),
         "predict_rec_catch_functions.R": ("predict_fns", None, "shiny", False),
 
+        # The uncertainty project
+        "uncertainty_data.do":           ("process_uncertainty", None, "uncertainty", False),
+        "copula_both.r":                 ("copula_uncertainty", None, "uncertainty", True),
+        "directed_trip_uncertain.do":    ("dtrip_uncertainty", None, "uncertainty", True),
+        "projected_naa_uncertain.do":    ("naa_uncertainty", None, "uncertainty", True),
+
         # Standalone: present in the repo, but no wrapper runs them.
         "compile_input_data_for_dashboard.do": ("compile_dash", "compile_input_data_for_dashboard.do\n(hardcoded paths)", "standalone", False),
         "RP_data_analysis.do":           ("rp_analysis", None, "standalone", False),
-        "baseline_and_projected_NAL.do": ("base_nal", None, "standalone", False),
-        "uncertainty_data.do":           ("uncertainty", None, "standalone", True),
-        "copula_both.r":                 ("uncertainty", None, "standalone", True),
         "required_packages.R":           ("req_pkgs", "required_packages.R\n(run once, by hand)", "standalone", False),
+        "baseline_and_projected_NAL.do": ("baseline_NAL", None, "standalone", False),
+
     },
 
     # Scripts in the repo that deliberately get no box. These are one-off
@@ -127,6 +143,8 @@ CURATION = {
         "naa_helpers.R",
         "wham_version_installer.R",
         "flukeapp.R",
+        "confirm_prompt.do",
+        "print_settings.do"
     },
 
     # Calls that exist in the code but are left off the picture, one caller at
@@ -213,7 +231,20 @@ CURATION = {
          "files": ["simulated_catch_totals_for_catch_length.dta"]},
         {"id": "figures", "stage": "calib", "label": "diagnostic comparison\nfigures (.png)",
          "files": ["*.png"]},
-
+        {"id": "fishery_choice1", "stage": "fisherychoice", "label": "availability_state \n trip_data",
+         "files": ["availability_state.dta", "trip_data.dta"]},
+        {"id": "fishery_choice2", "stage": "fisherychoice", "label": "trip_cost_model.ster \n trip_cost_species_codes \n daily_rec_regulations",
+         "files": ["trip_cost_model.ster", "trip_cost_species_codes.dta", "daily_rec_regulations_2010_2025.dta"]},
+        {"id": "fishery_choice3", "stage": "fisherychoice", "label": "mnl_full.ster \n choice_data.dta ",
+         "files": ["choice_data_2010_2025.dta", "mnl_full_2010_2025.ster"]},
+        {"id": "fishery_choice_internal", "stage": "fisherychoice", "label": "fishery_choice_trips \n fishery_choice_availability",
+         "files": ["fishery_choice_trips.dta", "fishery_choice_availability.dta"]},
+        {"id": "fishery_choice_internal", "stage": "fisherychoice", "label": "fishery_choice_trips \n fishery_choice_availability",
+         "files": ["fishery_choice_trips.dta", "fishery_choice_availability.dta"]},
+        {"id": "fishery_choice_master", "stage": "fisherychoice", "label": "fishery_choice_data_master",
+         "files": ["fishery_choice_data_master.dta"]},
+        {"id": "baseline_choice_probabilities_long", "stage": "fisherychoice", "label": "baseline_choice_probabilities_long",
+         "files": ["baseline_choice_probabilities_long.dta"]},
         {"id": "bcal_obs", "stage": "catlen", "label": "baseline_catch_at_length_observed.csv",
          "files": ["baseline_catch_at_length_observed.csv"]},
         {"id": "bcal", "stage": "catlen", "label": "baseline_catch_at_length.csv",
@@ -222,7 +253,6 @@ CURATION = {
          "files": ["NEFSC_cruises.csv", "NEFSC_trawl_cod.csv", "NEFSC_trawl_hadd.csv"]},
         {"id": "proj_cal", "stage": "catlen", "label": "projected_catch_at_length.csv",
          "files": ["projected_catch_at_length.csv"]},
-
         {"id": "rdb_cpt_dta", "stage": "dashboard", "label": "rdb_sim_catch_per_trip.dta",
          "files": ["rdb_sim_catch_per_trip.dta"]},
         {"id": "rdb_cpt_rds", "stage": "dashboard", "label": "rdb_catch_per_trip_<date>.Rds",
@@ -231,7 +261,8 @@ CURATION = {
          "files": ["rdb_cat_len.dta"]},
         {"id": "rdb_cal_rds", "stage": "dashboard", "label": "rdb_catch_at_length_<date>.Rds",
          "files": ["rdb_catch_at_length*.Rds"]},
-
+        {"id": "rdb_dtrip_dta", "stage": "dashboard", "label": "rdb_dtrip.dta",
+         "files": ["rdb_dtrips.dta", "rdb_dtrips_*.Rds"]},
         {"id": "discard_csv", "stage": "sim", "label": "Discard_Mortality.csv",
          "files": ["Discard_Mortality.csv"]},
         {"id": "fst_inputs", "stage": "sim",
@@ -402,14 +433,16 @@ CURATION = {
 
     # The panels the boxes are grouped into, top to bottom.
     "stages": [
-        ("setup",      "STAGE 0 - Setup & orchestration"),
-        ("acquire",    "STAGE 1 - Pull raw data (assessment + MRIP)"),
-        ("calib",      "STAGE 2 - Pre-simulation calibration (Stata + R)"),
-        ("catlen",     "STAGE 3 - Catch-at-length (baseline + projection)"),
-        ("sim",        "STAGE 4 - R simulation / calibration routine"),
-        ("dashboard",  "STAGE 5 - Dashboard prep & Google Drive push"),
-        ("shiny",      "SEPARATE PATH - Shiny decision-support tool & projection"),
-        ("standalone", "NOT WRAPPER-CONTROLLED - standalone / legacy scripts"),
+        ("setup",           "STAGE 0 - Setup & orchestration"),
+        ("acquire",         "STAGE 1 - Pull raw data (assessment + MRIP)"),
+        ("calib",           "STAGE 2 - Pre-simulation calibration (Stata + R)"),
+        ("catlen",          "STAGE 3 - Catch-at-length (baseline + projection)"),
+        ("fisherychoice",  "STAGE 4 - Fishery Choice submodel"),
+        ("sim",             "STAGE 5 - R simulation / calibration routine"),
+        ("dashboard",       "STAGE 6 - Dashboard prep & Google Drive push"),
+        ("uncertainty",     "STAGE 7 - Uncertainty Project"),
+        ("shiny",           "SEPARATE PATH - Shiny decision-support tool & projection"),
+        ("standalone",      "NOT WRAPPER-CONTROLLED - standalone / legacy scripts"),
     ],
 }
 
